@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Builder</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="builder-container">
+        <!-- Header -->
+        <header class="builder-header">
+            <div class="header-content">
+                <h1><i class="fas fa-wpforms"></i> Form Builder</h1>
+                <p>Create custom forms with drag-and-drop ease</p>
+            </div>
+            <div class="header-actions">
+                <button class="action-btn" id="themeToggle" title="Toggle Dark Mode">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button class="action-btn" id="helpBtn" title="Help">
+                    <i class="fas fa-question-circle"></i>
+                </button>
+            </div>
+        </header>
+
+        <div class="builder-main">
+            <!-- Left Panel: Field Selection -->
+            <aside class="panel left-panel">
+                <div class="panel-header">
+                    <h2>Add Fields</h2>
+                </div>
+
+                <div class="field-types">
+                    <h3>Input Fields</h3>
+                    <button class="field-btn" data-type="text" title="Single line text input">
+                        <i class="fas fa-font"></i> Text Input
+                    </button>
+                    <button class="field-btn" data-type="email" title="Email input">
+                        <i class="fas fa-envelope"></i> Email
+                    </button>
+                    <button class="field-btn" data-type="password" title="Password input">
+                        <i class="fas fa-lock"></i> Password
+                    </button>
+                    <button class="field-btn" data-type="number" title="Number input">
+                        <i class="fas fa-calculator"></i> Number
+                    </button>
+
+                    <h3>Selection Fields</h3>
+                    <button class="field-btn" data-type="radio" title="Radio button group">
+                        <i class="fas fa-dot-circle"></i> Radio Button
+                    </button>
+                    <button class="field-btn" data-type="checkbox" title="Checkbox group">
+                        <i class="fas fa-check-square"></i> Checkbox
+                    </button>
+                    <button class="field-btn" data-type="dropdown" title="Dropdown / Select">
+                        <i class="fas fa-list"></i> Dropdown
+                    </button>
+
+                    <h3>Text Area</h3>
+                    <button class="field-btn" data-type="textarea" title="Multi-line text area">
+                        <i class="fas fa-align-left"></i> Textarea
+                    </button>
+                </div>
+
+                <div class="panel-footer">
+                    <button class="action-btn primary" id="saveFormBtn">
+                        <i class="fas fa-save"></i> Save Form
+                    </button>
+                    <button class="action-btn danger" id="clearFormBtn">
+                        <i class="fas fa-trash"></i> Clear All
+                    </button>
+                    <button class="action-btn secondary" id="exportBtn">
+                        <i class="fas fa-download"></i> Export HTML
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Right Panel: Form Preview -->
+            <main class="panel right-panel">
+                <div class="panel-header">
+                    <h2>Form Preview</h2>
+                    <span class="field-count" id="fieldCount">0 fields</span>
+                </div>
+
+                <div class="form-preview-wrapper">
+                    <form id="previewForm" class="form-preview">
+                        <div id="fieldsContainer" class="fields-container">
+                            <div class="empty-state">
+                                <i class="fas fa-inbox"></i>
+                                <p>No fields added yet</p>
+                                <small>Click a button on the left to add fields</small>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="submit-btn">Submit Form</button>
+                            <button type="reset" class="reset-btn">Reset</button>
+                        </div>
+                    </form>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Field Configuration Modal -->
+    <div class="modal" id="fieldModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Configure Field</h3>
+                <button class="close-btn" id="closeModalBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Label Input -->
+                <div class="form-group">
+                    <label for="labelInput">Field Label *</label>
+                    <input type="text" id="labelInput" class="modal-input" placeholder="Enter field label" required>
+                </div>
+
+                <!-- Placeholder Input (for text-like fields) -->
+                <div class="form-group" id="placeholderGroup">
+                    <label for="placeholderInput">Placeholder</label>
+                    <input type="text" id="placeholderInput" class="modal-input" placeholder="Enter placeholder text">
+                </div>
+
+                <!-- Options Input (for radio, checkbox, dropdown) -->
+                <div class="form-group" id="optionsGroup" style="display: none;">
+                    <label for="optionsInput">Options (one per line)</label>
+                    <textarea id="optionsInput" class="modal-input" placeholder="Option 1&#10;Option 2&#10;Option 3"></textarea>
+                </div>
+
+                <!-- Required Checkbox -->
+                <div class="form-group checkbox">
+                    <input type="checkbox" id="requiredCheckbox">
+                    <label for="requiredCheckbox">Make this field required</label>
+                </div>
+
+                <!-- Field Type Display -->
+                <div class="form-group">
+                    <label>Field Type: <span id="fieldTypeDisplay"></span></label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" id="cancelBtn">Cancel</button>
+                <button class="btn-save" id="saveFieldBtn">Add Field</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div class="modal" id="helpModal">
+        <div class="modal-content help-content">
+            <div class="modal-header">
+                <h3>How to Use Form Builder</h3>
+                <button class="close-btn" id="closeHelpBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h4>📝 Getting Started</h4>
+                <ol>
+                    <li>Click any field type button on the left side</li>
+                    <li>Configure the field label and options</li>
+                    <li>Click "Add Field" to add it to your form</li>
+                    <li>Repeat to add more fields</li>
+                </ol>
+
+                <h4>🎯 Field Types</h4>
+                <ul>
+                    <li><strong>Text Input:</strong> Single line text entry</li>
+                    <li><strong>Email:</strong> Email address validation</li>
+                    <li><strong>Password:</strong> Hidden password input</li>
+                    <li><strong>Number:</strong> Numeric input only</li>
+                    <li><strong>Radio Button:</strong> Select one option from many</li>
+                    <li><strong>Checkbox:</strong> Select multiple options</li>
+                    <li><strong>Dropdown:</strong> Select from dropdown list</li>
+                    <li><strong>Textarea:</strong> Multi-line text area</li>
+                </ul>
+
+                <h4>⚙️ Features</h4>
+                <ul>
+                    <li><strong>Edit:</strong> Click the edit icon on any field</li>
+                    <li><strong>Delete:</strong> Click the delete icon to remove a field</li>
+                    <li><strong>Drag & Drop:</strong> Drag the handle to reorder fields</li>
+                    <li><strong>Save:</strong> Your form saves automatically every minute</li>
+                    <li><strong>Export:</strong> Export your form as HTML code</li>
+                    <li><strong>Dark Mode:</strong> Toggle night mode in the top right</li>
+                </ul>
+
+                <h4>💡 Tips</h4>
+                <ul>
+                    <li>Field labels are required for validation</li>
+                    <li>For selection fields, enter options one per line</li>
+                    <li>Mark important fields as required</li>
+                    <li>Test your form before deploying</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Modal -->
+    <div class="modal" id="exportModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Export Form as HTML</h3>
+                <button class="close-btn" id="closeExportBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Copy the HTML code below and paste it into your project:</p>
+                <textarea id="exportCode" class="export-textarea" readonly></textarea>
+                <button class="btn-copy" id="copyCodeBtn">
+                    <i class="fas fa-copy"></i> Copy to Clipboard
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
